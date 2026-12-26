@@ -10,7 +10,7 @@ onmessage=async e=>{const m=e.data;
  if(m.t==='answer'){const r=_w.get(m.id);_w.delete(m.id);r&&r(m.v);return}
  if(m.t==='run'){try{
   const mp=await loadMicroPython({url:m.wasm,heapsize:4194304,pystack:8192,stdout:s=>postMessage({t:'say',a:s}),stderr:()=>{}});
-  mp.registerJsModule('_page',{say:s=>postMessage({t:'say',a:s}),pic:s=>postMessage({t:'pic',a:s}),ttl:s=>postMessage({t:'ttl',a:s}),col:s=>postMessage({t:'col',a:s}),clr:()=>postMessage({t:'clr'}),svg:s=>postMessage({t:'svg',a:s}),acc:s=>postMessage({t:'acc',a:s}),fnt:s=>postMessage({t:'fnt',a:s}),
+  mp.registerJsModule('_page',{say:s=>postMessage({t:'say',a:s}),pic:s=>postMessage({t:'pic',a:s}),ttl:s=>postMessage({t:'ttl',a:s}),col:s=>postMessage({t:'col',a:s}),clr:()=>postMessage({t:'clr'}),svg:s=>postMessage({t:'svg',a:s}),lgo:()=>postMessage({t:'lgo'}),acc:s=>postMessage({t:'acc',a:s}),fnt:s=>postMessage({t:'fnt',a:s}),
    ask:(q,o)=>_wait('ask',q,o),inp:q=>_wait('inp',q),slp:s=>new Promise(r=>setTimeout(r,Math.min(30,Number(s)||0)*1000)),
    lower:s=>s.toLowerCase(),upper:s=>s.toUpperCase(),cap:s=>s?s[0].toUpperCase()+s.slice(1).toLowerCase():s,title:s=>s.toLowerCase().replace(/(^|[\\s-])(\\S)/g,(x,a,b)=>a+b.toUpperCase())});
   mp.runPython(m.pre);postMessage({t:'ready'});
@@ -47,6 +47,7 @@ def title(s): _p.ttl(_str(s))
 def color(c): _p.col(_str(c))
 def clear(): _p.clr()
 def draw(s): _p.svg(_str(s))
+def logo(*a): _p.lgo()
 def accent(c): _p.acc(_str(c))
 def font(f): _p.fnt(_str(f))
 async def wait(s=1): await _p.slp(s)
@@ -95,6 +96,7 @@ function Stage(root,opt){opt=opt||{};var w=null,t0,ac='',dk=false;root.classList
    else if(m.t==='say'){root.appendChild(el('p','say',m.a||'\u00a0'));low()}
    else if(m.t==='pic'){root.appendChild(el('div','pic',m.a));low()}
    else if(m.t==='ttl'){var h=el('h2','ttl',m.a);if(ac)h.style.color=ac;root.appendChild(h);low()}
+   else if(m.t==='lgo'){var lo=el('p','pic'),lm=el('img');lm.alt='Логотип';lm.style.cssText='width:150px;height:150px;object-fit:contain';lm.onerror=function(){lo.textContent='🖼️'};lm.src='logo.svg?t='+Date.now();lo.appendChild(lm);root.appendChild(lo);low()}
    else if(m.t==='svg'){var g0=/<svg[\s\S]*<\/svg>/i.exec(m.a);if(!g0){root.appendChild(el('p','err','У draw(…) немає малюнка: він має починатися з <svg і закінчуватися </svg>.'))}else{var q0=g0[0];if(!/xmlns=/.test(q0))q0=q0.replace(/<svg/i,'<svg xmlns="http://www.w3.org/2000/svg"');var im=el('img','drw');im.alt='Малюнок';im.style.cssText='display:block;width:min(260px,80%);margin:.5em auto';im.onerror=function(){im.replaceWith(el('p','err','Малюнок зіпсований. Попроси Gemini намалювати ще раз.'))};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(q0);root.appendChild(im)}low()}
    else if(m.t==='acc'){ac=m.a}
    else if(m.t==='fnt')root.style.fontFamily=m.a
