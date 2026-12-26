@@ -82,11 +82,11 @@ var HINT=[[/IndentationError|unindent|unexpected indent|expected an indented/i,'
 function explain(m){var ln=null,r=/line (\d+)/g,x;if(/SyntaxError|IndentationError/.test(m)){while(x=r.exec(m))ln=+x[1]}else{x=r.exec(m);if(x)ln=+x[1]}var l=m.trim().split('\n').pop();var h='';for(var i=0;i<HINT.length;i++)if(HINT[i][0].test(m)){h=HINT[i][1];break}return{line:ln,text:l,hint:h}}
 var wasmURL,wUrl;
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-function Stage(root,opt){opt=opt||{};var w=null,t0,ac='',dk=false;root.classList.add('stage');
- function low(){root.scrollTop=root.scrollHeight;if(opt.page)window.scrollTo(0,document.body.scrollHeight)}
+function Stage(root,opt){opt=opt||{};var w=null,t0,ac='',dk=false,go=false;root.classList.add('stage');
+ function low(){if(!go)return;root.scrollTop=root.scrollHeight;if(opt.page)window.scrollTo(0,document.body.scrollHeight)}
  function stop(){if(w){w.terminate();w=null}}
  function end(txt){var b=el('button','again',txt||'↻ Ще раз');b.onclick=function(){run(run.code)};root.appendChild(b);low()}
- function run(code){stop();run.code=code;root.innerHTML='';root.style.background='';root.style.fontFamily='';root.style.color='';root.classList.remove('dark');ac='';dk=false;var ld=el('p','load','Запускаю Python…');root.appendChild(ld);t0=performance.now();
+ function run(code){stop();run.code=code;root.innerHTML='';root.style.background='';root.style.fontFamily='';root.style.color='';root.classList.remove('dark');go=false;root.scrollTop=0;ac='';dk=false;var ld=el('p','load','Запускаю Python…');root.appendChild(ld);t0=performance.now();
   wUrl=wUrl||URL.createObjectURL(new Blob(['(async()=>{'+b64(D.mjs)+GLUE+'})()'],{type:'text/javascript'}));wasmURL=wasmURL||'data:application/wasm;base64,'+D.wasm;
   var me=w=new Worker(wUrl);
   me.onerror=function(e){root.appendChild(el('p','err','Не вдалося запустити Python у цьому браузері. Онови браузер або відкрий сторінку в Chrome.'));opt.onerr&&opt.onerr({text:String(e.message||e)})};
@@ -101,9 +101,9 @@ function Stage(root,opt){opt=opt||{};var w=null,t0,ac='',dk=false;root.classList
    else if(m.t==='acc'){ac=m.a}
    else if(m.t==='fnt')root.style.fontFamily=m.a
    else if(m.t==='col'){root.style.background='';root.style.background=m.a;if(opt.page)document.body.style.background=m.a;var g1=/([\d.]+), ?([\d.]+), ?([\d.]+)/.exec(getComputedStyle(root).backgroundColor);dk=!!g1&&(.299*g1[1]+.587*g1[2]+.114*g1[3])<130;root.style.color=dk?'#fff':'';root.classList.toggle('dark',dk)}
-   else if(m.t==='clr')root.innerHTML='';
-   else if(m.t==='ask'){var b=el('div','ask');b.appendChild(el('p','q',m.a));(m.b?m.b.split('\x1f'):['Далі']).forEach(function(o){var x=el('button','opt',o);if(ac)x.style.borderColor=ac;x.onclick=function(){if(ac){x.style.background=ac;x.style.color='#fff'}b.querySelectorAll('button').forEach(function(y){y.disabled=true});x.classList.add('on');me.postMessage({t:'answer',id:m.id,v:o})};b.appendChild(x)});root.appendChild(b);low()}
-   else if(m.t==='inp'){var f=el('form','ask');f.appendChild(el('p','q',m.a));var i=el('input');i.autocomplete='off';i.setAttribute('aria-label',m.a||'Відповідь');var g=el('button','opt','OK');f.appendChild(i);f.appendChild(g);f.onsubmit=function(ev){ev.preventDefault();if(i.disabled)return;i.disabled=g.disabled=true;me.postMessage({t:'answer',id:m.id,v:i.value})};root.appendChild(f);low();if(!opt.nofocus)i.focus({preventScroll:true})}
+   else if(m.t==='clr'){root.innerHTML='';go=false;root.scrollTop=0;if(opt.page)window.scrollTo(0,0)}
+   else if(m.t==='ask'){var b=el('div','ask');b.appendChild(el('p','q',m.a));(m.b?m.b.split('\x1f'):['Далі']).forEach(function(o){var x=el('button','opt',o);if(ac)x.style.borderColor=ac;x.onclick=function(){if(ac){x.style.background=ac;x.style.color='#fff'}b.querySelectorAll('button').forEach(function(y){y.disabled=true});x.classList.add('on');go=true;me.postMessage({t:'answer',id:m.id,v:o})};b.appendChild(x)});root.appendChild(b);low()}
+   else if(m.t==='inp'){var f=el('form','ask');f.appendChild(el('p','q',m.a));var i=el('input');i.autocomplete='off';i.setAttribute('aria-label',m.a||'Відповідь');var g=el('button','opt','OK');f.appendChild(i);f.appendChild(g);f.onsubmit=function(ev){ev.preventDefault();if(i.disabled)return;i.disabled=g.disabled=true;go=true;me.postMessage({t:'answer',id:m.id,v:i.value})};root.appendChild(f);low();if(!opt.nofocus)i.focus({preventScroll:true})}
    else if(m.t==='end'){stop();end();opt.onend&&opt.onend()}
    else if(m.t==='err'){ld.remove();stop();var x=explain(m.a),d=el('div','err');d.appendChild(el('b',null,x.line?'Помилка в рядку '+x.line:'Помилка'));if(x.hint)d.appendChild(el('p',null,x.hint));d.appendChild(el('code',null,x.text));root.appendChild(d);end();opt.onerr&&opt.onerr(x)}};}
  return{run:run,stop:function(){if(w){stop();root.appendChild(el('p','load','Зупинено.'));end()}},busy:function(){return!!w}}}
