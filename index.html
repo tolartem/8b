@@ -12,7 +12,7 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;mi
 
 .bar{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:4px 16px;background:var(--ink);color:#fff}.bar span{margin-right:auto;padding:8px 0}.bar a,.bar button{color:#fff;background:none;border:0;text-decoration:underline;padding:0 4px;display:inline-flex;align-items:center;min-height:44px}
 .one{max-width:560px;margin:0 auto;min-height:60vh}pre{margin:0;background:var(--ink);color:#e8f4ee;padding:16px;font:14px/1.55 Consolas,"Cascadia Mono",Menlo,monospace;overflow:auto;border-top:1px solid #3a4a5a}pre i{color:#9fb3c2;font-style:normal;user-select:none;display:inline-block;width:2.6em}
-</style></head><body><div id="app"></div><script src="dvygun.js"></script><script>
+.stage .opt,.stage input,.stage .err{color:#16202c}.stage.dark .again{background:#fff;color:#16202c}</style></head><body><div id="app"></div><script src="dvygun.js"></script><script>
 (function(){var A=document.getElementById('app'),E=Dvygun.el,f=new URLSearchParams(location.search).get('f')||(/kompania/.test(location.pathname)?'kompania':'storinka');if(!/^[\w-]{1,40}$/.test(f))f='storinka';
 fetch(f+'.py?t='+Date.now()).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){var w=Dvygun.unpack(t),L=w.code.split('\n'),ti=(/^#\s*(.+)/.exec(L[0]||'')||[])[1],au=(/^#\s*Автор[^:]*:\s*(.+)/im.exec(w.code)||[])[1];if(ti)document.title=ti;
  var b=E('div','bar');b.appendChild(E('span',null,au?'Автор: '+au:'Сторінка на Python'));var c=E('button',null,'Показати код'),m=E('a',null,'Змінити');m.href='maister.html'+(f==='kompania'?'?f=kompania':'');b.appendChild(c);if(f==='storinka'||f==='kompania')b.appendChild(m);A.appendChild(b);
