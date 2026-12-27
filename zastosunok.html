@@ -18,4 +18,4 @@ fetch(f+'.py?t='+Date.now()).then(function(r){if(!r.ok)throw 0;return r.text()})
  var b=E('div','bar');b.appendChild(E('span',null,au?'Автор: '+au:'Сторінка на Python'));var mn=E('a',null,'☰');mn.href='menu.html';mn.title='Меню';mn.setAttribute('aria-label','Меню');b.insertBefore(mn,b.firstChild);var c=E('button',null,'Показати код'),m=E('a',null,'Змінити');m.href='maister.html'+(f==='storinka'?'':'?f='+f);b.appendChild(c);if(/^(storinka|kompania|zastosunok)$/.test(f))b.appendChild(m);A.appendChild(b);
  var p=E('pre');p.hidden=true;w.code.replace(/\s+$/,'').split('\n').forEach(function(l,i){p.appendChild(E('i',null,i+1));p.appendChild(document.createTextNode(l+'\n'))});A.appendChild(p);c.onclick=function(){p.hidden=!p.hidden;c.textContent=p.hidden?'Показати код':'Сховати код'};
  var s=E('div','one');A.appendChild(s);Dvygun.Stage(s,{page:true,nofocus:true}).run(w.code)}).catch(function(){var s=E('div','one stage');s.appendChild(E('p','say','Тут ще немає програми '+f+'.py'));A.appendChild(s)})})();
-</script></body></html>
+</script><script src="shapka.js"></script></body></html>
